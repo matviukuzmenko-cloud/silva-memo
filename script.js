@@ -24,6 +24,9 @@
     if (stats.assets) $$('[data-asset]').forEach((el) => {
       el.textContent = fmtNum(stats.assets[el.dataset.asset] || 0);
     });
+    if (stats.apps) $$('[data-app]').forEach((el) => {
+      el.textContent = fmtNum(stats.apps[el.dataset.app] || 0);
+    });
     if (stats.dates) $$('[data-tag]').forEach((el) => {
       const d = stats.dates[el.dataset.tag];
       if (!d) return;
@@ -39,7 +42,7 @@
     return null;
   }
   function loadStats() {
-    if (!window.fetch || !$('.js-dl-total, .js-stars, [data-asset], [data-tag]')) return;
+    if (!window.fetch || !$('.js-dl-total, .js-stars, [data-asset], [data-app], [data-tag]')) return;
     stats = readCache();
     renderStats();
     const get = (url) => fetch(url, { headers: { Accept: 'application/vnd.github+json' } })
@@ -54,7 +57,9 @@
         const latest = releases.length ? dmg(releases[0]) : 0;
         const assets = {};
         const dates = {};
+        const apps = { quieta: 0, memo: 0, arca: 0 };
         releases.forEach((rel) => {
+          apps[/^memo-/i.test(rel.tag_name) ? 'memo' : /^arca-/i.test(rel.tag_name) ? 'arca' : 'quieta'] += dmg(rel);
           dates[rel.tag_name] = rel.published_at;
           (rel.assets || []).forEach((a) => { assets[a.name] = (assets[a.name] || 0) + (Number(a.download_count) || 0); });
         });
@@ -64,6 +69,7 @@
           latest,
           stars: Number(repo.stargazers_count) || 0,
           assets,
+          apps,
           dates
         };
         store.set(CACHE_KEY, JSON.stringify(stats));
@@ -485,44 +491,6 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted) checkSite(); });
 
   loadStats();
-
-  const mwin = $('#mwin');
-  if (mwin) {
-    const tabs = $$('.mtabs span', mwin), items = $$('.mlist li', mwin), toast = $('#mtoast'), keys = $$('.mkey');
-    const types = ['all', 'text', 'link', 'code', 'shot', 'file'];
-    const say = { ru: { enter: 'Вставлено', shift: 'Вставлено как простой текст' }, en: { enter: 'Pasted', shift: 'Pasted as plain text' } };
-    let ti = 0, shown = true, hold = 0, tt = 0;
-    const render = () => {
-      tabs.forEach((t, i) => t.classList.toggle('on', i === ti));
-      let first = true;
-      items.forEach((li) => {
-        const ok = types[ti] === 'all' || li.dataset.type === types[ti];
-        li.hidden = !ok;
-        li.classList.toggle('sel', ok && first);
-        if (ok) first = false;
-      });
-    };
-    const flash = (msg) => {
-      toast.textContent = msg; toast.classList.add('on');
-      clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1100);
-    };
-    const act = (k) => {
-      keys.forEach((b) => b.classList.toggle('on', b.dataset.key === k));
-      setTimeout(() => keys.forEach((b) => b.classList.remove('on')), 650);
-      if (k === 'alt') { shown = !shown; mwin.classList.toggle('off', !shown); $('#mstage').classList.toggle('closed', !shown); return; }
-      if (!shown) { shown = true; mwin.classList.remove('off'); $('#mstage').classList.remove('closed'); }
-      if (k === 'tab') { ti = (ti + 1) % types.length; render(); }
-      else flash(say[lang()][k]);
-    };
-    keys.forEach((b) => b.addEventListener('click', () => { hold = Date.now() + 10000; act(b.dataset.key); }));
-    render();
-    if (!reduced) {
-      const seq = ['tab', 'tab', 'enter', 'shift', 'alt', 'alt'];
-      let n = 0;
-      setInterval(() => { if (Date.now() < hold || document.hidden) return; act(seq[n++ % seq.length]); }, 1900);
-    }
-  }
-
 })();
 
 /* Автообновление кэша: если на сервере изменились страница, CSS или JS,
