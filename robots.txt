@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://memo.silvaquieta.com/sitemap.xml
