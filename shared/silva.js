@@ -2,7 +2,7 @@
 (()=>{
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const REPO="matviikuzmenko-cloud/silva-quieta",API="https://api.github.com/repos/"+REPO,KEY="silva-gh-v3",TTL=300000;
+const REPO="matviukuzmenko-cloud/silva-quieta",API="https://api.github.com/repos/"+REPO,KEY="silva-gh-v5",TTL=300000;
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const lang=()=>document.documentElement.lang==="en"?"en":"ru";
 let S=null;
