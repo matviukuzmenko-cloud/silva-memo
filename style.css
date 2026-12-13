@@ -808,3 +808,8 @@ img.app-icon { display: block; width: 64px; height: 64px; border-radius: 15px; o
 .terra-video { max-width: 1100px; margin: 0 auto; border-radius: 24px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--win-shadow); background: #000; }
 .terra-video video { display: block; width: 100%; height: auto; }
 .mkey { cursor: default; }
+
+.flat{width:100%;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden}.flat :is(img,video){display:block;width:100%!important;height:auto!important}
+.js .reveal{transform:translateY(24px)}.js .reveal.in{transform:none}
+@media(prefers-reduced-motion:reduce){.js .reveal{transform:none}}
+.split .sdev{width:100%!important;margin:0!important}.split .sdev:not(.reveal),.split .sdev.in{transform:none!important;opacity:1!important}
